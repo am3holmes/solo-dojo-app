@@ -182,7 +182,28 @@ function getDailyPrompt() {
   return { direction: dir, compass, prompt: compass.sparks[promptIdx] };
 }
 
+
+function GetStarted({ onAbout, onBreath }) {
+  return (
+    <div style={styles.getStartedCard}>
+      <h2 style={styles.getStartedTitle}>How to Get Started</h2>
+      <ol style={styles.getStartedList}>
+        <li style={styles.getStartedItem}>Tap <strong style={styles.gsStrong}>Today's Prompt</strong> for a quick 5-minute start.</li>
+        <li style={styles.getStartedItem}>Or tap any direction on the compass and choose your time: <strong style={styles.gsStrong}>Spark</strong> (5 min), <strong style={styles.gsStrong}>Daily Sit</strong> (10&ndash;15 min) or <strong style={styles.gsStrong}>Deep Dive</strong> (30&ndash;60 min).</li>
+        <li style={styles.getStartedItem}>Read the prompt and write what comes. Tap <strong style={styles.gsStrong}>Save to Journal</strong> to keep it on this phone.</li>
+        <li style={styles.getStartedItem}>Want to settle in first? Try the <strong style={styles.gsStrong}>Void Breath</strong>.</li>
+      </ol>
+      <div style={styles.gsButtons}>
+        {onAbout && <button style={styles.startHereBtn} onClick={onAbout}>About the Compass &rarr;</button>}
+        {onBreath && <button style={styles.gsSecondaryBtn} onClick={onBreath}>Void Breath</button>}
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
+  // No gate: the compass opens immediately. hasEntered now only records
+  // that someone chose to leave their name (optional, offered when they save).
   const [hasEntered, setHasEntered] = useState(false);
   const [showTally, setShowTally] = useState(false);
   const [view, setView] = useState("home");
@@ -230,12 +251,7 @@ export default function App() {
     try { localStorage.setItem("solo-dojo-entered", "true"); } catch {}
     setHasEntered(true);
     setShowTally(false);
-  };
-
-  const signOut = () => {
-    try { localStorage.removeItem("solo-dojo-entered"); } catch {}
-    setHasEntered(false);
-    setView("home");
+    navigate("home");
   };
 
   const saveEntry = () => {
@@ -268,46 +284,6 @@ export default function App() {
 
   const compass = activeDir ? COMPASS[activeDir] : null;
 
-  // ========== WELCOME / GATE SCREEN ==========
-  if (!hasEntered) {
-    return (
-      <div style={styles.app}>
-        <div style={{ ...styles.ambientGlow, background: "radial-gradient(ellipse at 50% 30%, rgba(212,165,116,0.08), transparent 70%)" }} />
-        <div style={{ ...styles.content, opacity: fadeIn ? 1 : 0, transition: "opacity 0.3s ease" }}>
-          <div style={{ ...styles.centered, justifyContent: "center", minHeight: "90vh" }}>
-            <h1 style={styles.title}>SOLO DOJO</h1>
-            <p style={styles.subtitleItalic}>The Art and Practice of Becoming Yourself</p>
-            <div style={styles.accentLine} />
-            <div style={styles.welcomeCard}>
-              <p style={styles.welcomePara}>Most people are taught how to fall in love.</p>
-              <p style={styles.welcomePara}>Almost no one is taught how to become themselves.</p>
-              <p style={styles.welcomeParaAccent}>This is a practice for the rest of it.</p>
-            </div>
-            <button style={styles.enterBtn} onClick={() => setShowTally(true)}>Enter the Dojo</button>
-            <p style={styles.welcomeHint}>Leave your name and the compass will open.</p>
-            <p style={{ ...styles.footerText, marginTop: "40px" }}>A Djedi Dojo Experience &middot; DjediDojo.com</p>
-          </div>
-        </div>
-        {showTally && (
-          <div style={styles.modalOverlay} onClick={() => setShowTally(false)}>
-            <div style={styles.tallyModal} onClick={e => e.stopPropagation()}>
-              <div style={styles.modalHeader}>
-                <h2 style={styles.modalTitle}>Enter the Dojo</h2>
-                <button style={styles.closeBtn} onClick={() => setShowTally(false)}>&times;</button>
-              </div>
-              <iframe src={TALLY_FORM_URL} style={styles.tallyIframe} title="Enter the Dojo" frameBorder="0" />
-              <div style={styles.tallyFooter}>
-                <button style={styles.tallyContinueBtn} onClick={enterDojo}>
-                  I've submitted &mdash; take me to the compass &rarr;
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
-
   // ========== MAIN APP ==========
   return (
     <div style={styles.app}>
@@ -326,6 +302,16 @@ export default function App() {
             <h1 style={styles.title}>SOLO DOJO</h1>
             <p style={styles.subtitleItalic}>The Art and Practice of Becoming Yourself</p>
             <div style={styles.accentLine} />
+
+            {journal.length === 0 && (
+              <div style={styles.welcomeCard}>
+                <p style={styles.welcomePara}>Most people are taught how to fall in love.</p>
+                <p style={styles.welcomePara}>Almost no one is taught how to become themselves.</p>
+                <p style={styles.welcomeParaAccent}>This is a practice for the rest of it.</p>
+              </div>
+            )}
+
+            <GetStarted onAbout={() => navigate("about")} onBreath={() => navigate("breath")} />
 
             <div
               style={{ ...styles.dailyCard, borderColor: daily.compass.color + "40" }}
@@ -385,12 +371,12 @@ export default function App() {
             {/* Wheel direction labels */}
             <div style={{ display: "flex", justifyContent: "center", gap: "28px", marginBottom: "20px" }}>
               <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: "11px", color: "#d4a574" }}>Clockwise</div>
-                <div style={{ fontSize: "9px", color: "#888", fontFamily: "sans-serif", marginTop: "2px" }}>Healing &middot; Clearing</div>
+                <div style={{ fontSize: "13px", color: "#d4a574" }}>Clockwise</div>
+                <div style={{ fontSize: "12px", color: "#c2bbb3", fontFamily: "sans-serif", marginTop: "2px" }}>Healing &middot; Clearing</div>
               </div>
               <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: "11px", color: "#d4a574" }}>Counterclockwise</div>
-                <div style={{ fontSize: "9px", color: "#888", fontFamily: "sans-serif", marginTop: "2px" }}>Creating &middot; Manifesting</div>
+                <div style={{ fontSize: "13px", color: "#d4a574" }}>Counterclockwise</div>
+                <div style={{ fontSize: "12px", color: "#c2bbb3", fontFamily: "sans-serif", marginTop: "2px" }}>Creating &middot; Manifesting</div>
               </div>
             </div>
 
@@ -401,7 +387,6 @@ export default function App() {
             </div>
 
             <p style={styles.footerText}>A Djedi Dojo Experience &middot; DjediDojo.com</p>
-            <button style={styles.signOutBtn} onClick={signOut}>sign out</button>
           </div>
         )}
 
@@ -414,8 +399,14 @@ export default function App() {
             <p style={{ ...styles.subtitleItalic, marginBottom: "16px" }}>A Compass for the Dark Night of the Soul. Or whatever.</p>
             <div style={styles.accentLine} />
 
+            <GetStarted onBreath={() => navigate("breath")} />
+
             <p style={styles.aboutPara}>
-              SOLO Dojo is a practice of becoming &mdash; a live biweekly Wednesday practice (7&ndash;8:30pm Central / 5&ndash;6:30pm Pacific) built around the SOLO Compass, a four-directional framework that maps Spirit, Emotions, Body, and Mind onto a wheel that turns in two directions: clockwise for healing, counterclockwise for creating.
+              SOLO Dojo is a practice of becoming, built around the SOLO Compass, a four-directional framework that maps Spirit, Emotions, Body, and Mind onto a wheel that turns in two directions: clockwise for healing, counterclockwise for creating.
+            </p>
+
+            <p style={styles.aboutPara}>
+              <strong style={{ color: "#f3c792" }}>SOLO Dojo Together</strong> is the live Wednesday practice on Zoom, starting Wednesday, January 6 and running six consecutive weeks.
             </p>
 
             <p style={styles.aboutPara}>
@@ -437,7 +428,7 @@ export default function App() {
               <p style={styles.elementDesc}>
                 East represents our Spirit &mdash; the Spark. The thing that makes you want to get out of bed. The Sovereign self, the I Am, is the boss. When Spirit is lit, everything moves. When it dims, the whole wheel stalls.
               </p>
-              <p style={{ ...styles.elementDesc, fontStyle: "italic", marginTop: "8px", color: "#888" }}>
+              <p style={{ ...styles.elementDesc, fontStyle: "italic", marginTop: "8px", color: "#c2bbb3" }}>
                 When out of balance: We lose the thing that makes us want to get up. The wheel stops. Sovereignty &mdash; reclaiming the Spark &mdash; is how it begins again.
               </p>
             </div>
@@ -453,7 +444,7 @@ export default function App() {
               <p style={styles.elementDesc}>
                 South represents our Emotions &mdash; the Inner Child. When armored by trauma, emotions pressurize and erupt like a geyser. Owning is the discipline of emotional honesty: feeling without blaming. The vulnerability of feeling authentically gives way to great personal potency and resonance.
               </p>
-              <p style={{ ...styles.elementDesc, fontStyle: "italic", marginTop: "8px", color: "#888" }}>
+              <p style={{ ...styles.elementDesc, fontStyle: "italic", marginTop: "8px", color: "#c2bbb3" }}>
                 When out of balance: We become numb. Unfinished emotional business pressurizes. Owning teaches that feeling authentically is the source of our greatest power.
               </p>
             </div>
@@ -469,7 +460,7 @@ export default function App() {
               <p style={styles.elementDesc}>
                 West represents the Body &mdash; our battery. It drains when disconnected from Spirit's spark. Letting is the practice of allowing &mdash; not forcing, not fixing, not fleeing. The hardest discipline on the compass: to be present with what is, without needing it to be different. Let it be.
               </p>
-              <p style={{ ...styles.elementDesc, fontStyle: "italic", marginTop: "8px", color: "#888" }}>
+              <p style={{ ...styles.elementDesc, fontStyle: "italic", marginTop: "8px", color: "#c2bbb3" }}>
                 When out of balance: We're exhausted, running on fumes. Letting &mdash; allowing, resting without guilt &mdash; is how the battery recharges.
               </p>
             </div>
@@ -485,7 +476,7 @@ export default function App() {
               <p style={styles.elementDesc}>
                 North represents the Mind &mdash; the facilitator of Spirit's directive. But when out of balance, it becomes the Inner Critic &mdash; protecting the Inner Child from disappointment by shutting down possibility. Opening restores the Mind to its true role: facilitator, not jailer.
               </p>
-              <p style={{ ...styles.elementDesc, fontStyle: "italic", marginTop: "8px", color: "#888" }}>
+              <p style={{ ...styles.elementDesc, fontStyle: "italic", marginTop: "8px", color: "#c2bbb3" }}>
                 When out of balance: The Inner Critic says 'Don't try. You'll fail. Stay safe.' Opening gives the Mind its real job back.
               </p>
             </div>
@@ -523,13 +514,13 @@ export default function App() {
             <div style={styles.aboutSection}>
               <h3 style={styles.aboutSectionTitle}>Three Ways to Practice</h3>
               <p style={styles.aboutPara}>
-                <strong style={{ color: "#e8e4df" }}>Solo</strong> &mdash; Alone with your journal, voice memo, morning coffee.
+                <strong style={{ color: "#f5f1ec" }}>Solo</strong> &mdash; Alone with your journal, voice memo, morning coffee.
               </p>
               <p style={styles.aboutPara}>
-                <strong style={{ color: "#e8e4df" }}>Paired</strong> &mdash; Between two people. One reads the prompt. Both answer. The listener holds space without fixing.
+                <strong style={{ color: "#f5f1ec" }}>Paired</strong> &mdash; Between two people. One reads the prompt. Both answer. The listener holds space without fixing.
               </p>
               <p style={styles.aboutPara}>
-                <strong style={{ color: "#e8e4df" }}>Group</strong> &mdash; In the biweekly Wednesday practice, a dinner party, a circle. Write first, then share. No advice. Just witnessing.
+                <strong style={{ color: "#f5f1ec" }}>Group</strong> &mdash; In the SOLO Dojo Together practice, a dinner party, a circle. Write first, then share. No advice. Just witnessing.
               </p>
             </div>
 
@@ -544,7 +535,7 @@ export default function App() {
               <p style={styles.aboutPara}>
                 <strong style={{ color: "#d4a574" }}>Desktop:</strong> Click the install icon in the address bar
               </p>
-              <p style={{ ...styles.aboutPara, fontStyle: "italic", color: "#666" }}>
+              <p style={{ ...styles.aboutPara, fontStyle: "italic", color: "#aaa39b" }}>
                 Once installed, SOLO Dojo opens like a native app.
               </p>
             </div>
@@ -561,8 +552,8 @@ export default function App() {
         {view === "breath" && (
           <div style={{ ...styles.centered, justifyContent: "center", minHeight: "60vh" }}>
             <button style={styles.backBtn} onClick={() => navigate("home")}>&larr; Compass</button>
-            <h2 style={{ fontSize: "22px", fontWeight: "normal", color: "#e8e4df", marginBottom: "6px" }}>The Void Breath</h2>
-            <p style={{ fontSize: "12px", fontStyle: "italic", color: "#888", marginBottom: "32px" }}>
+            <h2 style={{ fontSize: "22px", fontWeight: "normal", color: "#f5f1ec", marginBottom: "6px" }}>The Void Breath</h2>
+            <p style={{ fontSize: "12px", fontStyle: "italic", color: "#c2bbb3", marginBottom: "32px" }}>
               Inhale (Fire) &middot; Hold (Water) &middot; Exhale (Earth) &middot; Pause (Void)
             </p>
 
@@ -578,8 +569,8 @@ export default function App() {
                 }}>
                   <span style={{ fontSize: "16px", color: "#d4a574" }}>{breathPhase}</span>
                 </div>
-                <div style={{ fontSize: "11px", color: "#666", marginBottom: "16px" }}>Round {Math.floor(breathCount / 4) + 1} of 3</div>
-                <button onClick={stopBreath} style={{ background: "none", border: "none", color: "#666", fontSize: "13px", cursor: "pointer" }}>Stop</button>
+                <div style={{ fontSize: "14px", color: "#c2bbb3", marginBottom: "16px" }}>Round {Math.floor(breathCount / 4) + 1} of 3</div>
+                <button onClick={stopBreath} style={{ background: "none", border: "none", color: "#aaa39b", fontSize: "13px", cursor: "pointer" }}>Stop</button>
               </div>
             ) : (
               <div style={{ textAlign: "center" }}>
@@ -589,7 +580,7 @@ export default function App() {
                   display: "flex", alignItems: "center", justifyContent: "center",
                   margin: "0 auto 24px",
                 }}>
-                  <span style={{ fontSize: "14px", color: "#888" }}>Ready</span>
+                  <span style={{ fontSize: "14px", color: "#c2bbb3" }}>Ready</span>
                 </div>
                 <button onClick={startBreath} style={{
                   padding: "14px 48px", background: "#d4a574", color: "#0d0d0f",
@@ -665,6 +656,12 @@ export default function App() {
             <div style={{ fontSize: "48px", marginBottom: "16px" }}>&diams;</div>
             <h2 style={styles.savedTitle}>Saved</h2>
             <p style={styles.savedText}>Your words are held.</p>
+            {!hasEntered && (
+              <div style={{ ...styles.welcomeCard, marginTop: "24px", marginBottom: "0" }}>
+                <p style={{ ...styles.welcomePara, marginBottom: "16px" }}>Your journal lives on this device. Leave your name to keep your practice close.</p>
+                <button style={styles.tallyContinueBtn} onClick={() => setShowTally(true)}>Keep my practice close</button>
+              </div>
+            )}
             <div style={{ display: "flex", gap: "12px", marginTop: "24px", flexWrap: "wrap", justifyContent: "center" }}>
               <button style={styles.linkBtnAlt} onClick={() => navigate("home")}>Return to Compass</button>
               <button style={styles.linkBtnAlt} onClick={() => setShowJournal(true)}>View Journal</button>
@@ -672,6 +669,24 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {/* ========== OPTIONAL NAME (TALLY) MODAL ========== */}
+      {showTally && (
+        <div style={styles.modalOverlay} onClick={() => setShowTally(false)}>
+          <div style={styles.tallyModal} onClick={e => e.stopPropagation()}>
+            <div style={styles.modalHeader}>
+              <h2 style={styles.modalTitle}>Keep your practice close</h2>
+              <button style={styles.closeBtn} onClick={() => setShowTally(false)}>&times;</button>
+            </div>
+            <iframe src={TALLY_FORM_URL} style={styles.tallyIframe} title="Keep your practice close" frameBorder="0" />
+            <div style={styles.tallyFooter}>
+              <button style={styles.tallyContinueBtn} onClick={enterDojo}>
+                Done &mdash; back to the compass &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ========== JOURNAL MODAL ========== */}
       {showJournal && (
@@ -688,9 +703,9 @@ export default function App() {
                 {journal.map((entry) => {
                   const c = COMPASS[entry.direction];
                   return (
-                    <div key={entry.id} style={{ ...styles.journalEntry, borderLeftColor: c?.color || "#666" }}>
+                    <div key={entry.id} style={{ ...styles.journalEntry, borderLeftColor: c?.color || "#aaa39b" }}>
                       <div style={styles.journalMeta}>
-                        <span style={{ color: c?.color || "#999" }}>{c?.icon} {c?.name}</span>
+                        <span style={{ color: c?.color || "#c8c1b9" }}>{c?.icon} {c?.name}</span>
                         <span style={styles.journalDate}>
                           {new Date(entry.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                         </span>
@@ -711,28 +726,28 @@ export default function App() {
 }
 
 const styles = {
-  app: { minHeight: "100vh", background: "#0d0d0f", color: "#e8e4df", fontFamily: "'Georgia', 'Times New Roman', serif", position: "relative", overflow: "hidden" },
+  app: { minHeight: "100vh", background: "#0d0d0f", color: "#f5f1ec", fontFamily: "'Georgia', 'Times New Roman', serif", position: "relative", overflow: "hidden" },
   ambientGlow: { position: "fixed", top: 0, left: 0, right: 0, height: "60vh", pointerEvents: "none", zIndex: 0 },
   content: { position: "relative", zIndex: 1, maxWidth: "480px", margin: "0 auto", padding: "24px 20px 40px" },
   centered: { display: "flex", flexDirection: "column", alignItems: "center" },
   title: { fontSize: "42px", fontWeight: "normal", letterSpacing: "0.2em", marginBottom: "8px", fontFamily: "'Georgia', serif" },
-  subtitleItalic: { fontSize: "13px", fontStyle: "italic", color: "#a89a8a", marginBottom: "16px", textAlign: "center", fontFamily: "'Georgia', serif" },
+  subtitleItalic: { fontSize: "16px", fontStyle: "italic", color: "#cdbda9", marginBottom: "16px", textAlign: "center", fontFamily: "'Georgia', serif" },
   accentLine: { width: "50px", height: "1px", background: "#d4a574", margin: "16px auto 20px" },
   welcomeCard: { width: "100%", padding: "28px 24px", border: "1px solid rgba(212,165,116,0.15)", borderRadius: "8px", background: "rgba(255,255,255,0.02)", textAlign: "center", marginBottom: "28px" },
-  welcomePara: { fontSize: "15px", color: "#c0b8ae", lineHeight: 1.6, marginBottom: "12px", fontStyle: "italic" },
-  welcomeParaAccent: { fontSize: "15px", color: "#d4a574", lineHeight: 1.6, marginTop: "16px", fontStyle: "italic" },
-  enterBtn: { background: "linear-gradient(135deg, rgba(212,165,116,0.15), rgba(212,165,116,0.05))", border: "1px solid #d4a574", color: "#e8e4df", fontSize: "14px", cursor: "pointer", fontFamily: "'Georgia', serif", letterSpacing: "0.2em", padding: "16px 36px", borderRadius: "6px", textTransform: "uppercase", marginBottom: "12px", transition: "all 0.3s ease" },
-  welcomeHint: { fontSize: "11px", color: "#666", fontStyle: "italic", textAlign: "center" },
+  welcomePara: { fontSize: "18px", color: "#e0d9d0", lineHeight: 1.6, marginBottom: "12px", fontStyle: "italic" },
+  welcomeParaAccent: { fontSize: "18px", color: "#d4a574", lineHeight: 1.6, marginTop: "16px", fontStyle: "italic" },
+  enterBtn: { background: "linear-gradient(135deg, rgba(212,165,116,0.15), rgba(212,165,116,0.05))", border: "1px solid #d4a574", color: "#f5f1ec", fontSize: "14px", cursor: "pointer", fontFamily: "'Georgia', serif", letterSpacing: "0.2em", padding: "16px 36px", borderRadius: "6px", textTransform: "uppercase", marginBottom: "12px", transition: "all 0.3s ease" },
+  welcomeHint: { fontSize: "11px", color: "#aaa39b", fontStyle: "italic", textAlign: "center" },
   dailyCard: { width: "100%", padding: "24px 20px", border: "1px solid", borderRadius: "8px", background: "rgba(255,255,255,0.02)", cursor: "pointer", textAlign: "center", marginBottom: "28px", transition: "all 0.3s ease" },
-  dailyLabel: { fontSize: "9px", letterSpacing: "0.25em", color: "#d4a574", marginBottom: "12px", fontFamily: "sans-serif", textTransform: "uppercase" },
+  dailyLabel: { fontSize: "12px", letterSpacing: "0.25em", color: "#d4a574", marginBottom: "12px", fontFamily: "sans-serif", textTransform: "uppercase" },
   dailyIcon: { fontSize: "24px", marginBottom: "10px" },
-  dailyText: { fontSize: "16px", fontStyle: "italic", color: "#c0b8ae", lineHeight: 1.5, marginBottom: "10px" },
-  dailyDir: { fontSize: "12px", fontWeight: "600", fontFamily: "sans-serif", letterSpacing: "0.05em" },
-  tapHint: { fontSize: "10px", color: "#666", marginTop: "8px", fontFamily: "sans-serif", letterSpacing: "0.1em" },
+  dailyText: { fontSize: "19px", fontStyle: "italic", color: "#e0d9d0", lineHeight: 1.5, marginBottom: "10px" },
+  dailyDir: { fontSize: "14px", fontWeight: "600", fontFamily: "sans-serif", letterSpacing: "0.05em" },
+  tapHint: { fontSize: "13px", color: "#c2bbb3", marginTop: "8px", fontFamily: "sans-serif", letterSpacing: "0.1em" },
   compassWheel: { position: "relative", width: "320px", height: "320px", marginBottom: "24px", marginTop: "8px" },
   compassLineVertical: { position: "absolute", top: "50%", left: "50%", width: "1px", height: "260px", background: "linear-gradient(to bottom, rgba(212,165,116,0.15), rgba(212,165,116,0.4), rgba(212,165,116,0.15))", transform: "translate(-50%, -50%)", zIndex: 0, pointerEvents: "none" },
   compassLineHorizontal: { position: "absolute", top: "50%", left: "50%", width: "260px", height: "1px", background: "linear-gradient(to right, rgba(212,165,116,0.15), rgba(212,165,116,0.4), rgba(212,165,116,0.15))", transform: "translate(-50%, -50%)", zIndex: 0, pointerEvents: "none" },
-  compassPoint: { position: "absolute", width: "90px", height: "90px", borderRadius: "50%", border: "1.5px solid", background: "rgba(13,13,15,0.85)", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1px", color: "#e8e4df", fontFamily: "inherit", transition: "all 0.3s ease", zIndex: 2 },
+  compassPoint: { position: "absolute", width: "90px", height: "90px", borderRadius: "50%", border: "1.5px solid", background: "rgba(13,13,15,0.85)", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1px", color: "#f5f1ec", fontFamily: "inherit", transition: "all 0.3s ease", zIndex: 2 },
   pointTop: { top: "0px", left: "50%", transform: "translateX(-50%)" },
   pointRight: { top: "50%", right: "0px", transform: "translateY(-50%)" },
   pointBottom: { bottom: "0px", left: "50%", transform: "translateX(-50%)" },
@@ -740,60 +755,68 @@ const styles = {
   pointCenter: { top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: "100px", height: "100px", background: "radial-gradient(circle, rgba(44,62,80,0.6), rgba(13,13,15,0.95))", borderWidth: "2px" },
   pointIcon: { fontSize: "18px" },
   pointLetter: { fontSize: "18px", fontWeight: "bold", fontFamily: "sans-serif", lineHeight: 1 },
-  pointName: { fontSize: "9px", color: "#999", fontFamily: "sans-serif", letterSpacing: "0.05em", textAlign: "center" },
-  pointRepresents: { fontSize: "7px", color: "#666", fontFamily: "sans-serif", letterSpacing: "0.05em", textAlign: "center" },
+  pointName: { fontSize: "11px", color: "#c8c1b9", fontFamily: "sans-serif", letterSpacing: "0.05em", textAlign: "center" },
+  pointRepresents: { fontSize: "9px", color: "#aaa39b", fontFamily: "sans-serif", letterSpacing: "0.05em", textAlign: "center" },
   voidIcon: { fontSize: "28px", color: "#d4a574", lineHeight: 1 },
-  voidLabel: { fontSize: "9px", color: "#d4a574", fontFamily: "sans-serif", letterSpacing: "0.1em", marginTop: "4px", textTransform: "uppercase" },
-  cardinal: { fontSize: "8px", color: "#d4a574", fontFamily: "sans-serif", letterSpacing: "0.2em", marginBottom: "1px", opacity: 0.6 },
+  voidLabel: { fontSize: "10px", color: "#d4a574", fontFamily: "sans-serif", letterSpacing: "0.1em", marginTop: "4px", textTransform: "uppercase" },
+  cardinal: { fontSize: "9px", color: "#d4a574", fontFamily: "sans-serif", letterSpacing: "0.2em", marginBottom: "1px", opacity: 0.85 },
+  getStartedCard: { background: "rgba(212,165,116,0.08)", border: "1px solid rgba(212,165,116,0.45)", borderRadius: "12px", padding: "22px 22px 18px", marginBottom: "28px", width: "100%", maxWidth: "440px", textAlign: "left", boxSizing: "border-box" },
+  getStartedTitle: { fontSize: "22px", fontWeight: "normal", color: "#f3c792", fontFamily: "'Georgia', serif", margin: "0 0 14px", textAlign: "center", letterSpacing: "0.03em" },
+  getStartedList: { margin: "0 0 16px", paddingLeft: "22px", color: "#f5f1ec", fontFamily: "-apple-system, 'Helvetica Neue', Arial, sans-serif", fontSize: "17px", lineHeight: 1.6 },
+  getStartedItem: { marginBottom: "10px" },
+  gsStrong: { color: "#f3c792", fontWeight: "600" },
+  gsButtons: { display: "flex", flexDirection: "column", gap: "10px", alignItems: "stretch" },
+  gsSecondaryBtn: { background: "none", border: "1px solid rgba(212,165,116,0.5)", color: "#f3c792", fontSize: "16px", cursor: "pointer", fontFamily: "-apple-system, 'Helvetica Neue', Arial, sans-serif", padding: "12px 20px", borderRadius: "8px" },
+  startHereBtn: { background: "linear-gradient(135deg, rgba(212,165,116,0.22), rgba(212,165,116,0.08))", border: "1px solid #d4a574", color: "#f5efe8", fontSize: "17px", cursor: "pointer", fontFamily: "'Georgia', serif", letterSpacing: "0.04em", padding: "14px 26px", borderRadius: "8px", marginBottom: "0", width: "100%" },
   bottomLinks: { display: "flex", gap: "20px", marginBottom: "20px", flexWrap: "wrap", justifyContent: "center" },
-  linkBtn: { background: "none", border: "none", color: "#d4a574", fontSize: "12px", cursor: "pointer", fontFamily: "sans-serif", letterSpacing: "0.05em", textDecoration: "underline", textUnderlineOffset: "3px" },
-  linkBtnAlt: { background: "rgba(255,255,255,0.05)", border: "1px solid rgba(212,165,116,0.3)", color: "#d4a574", fontSize: "12px", cursor: "pointer", fontFamily: "sans-serif", letterSpacing: "0.05em", padding: "10px 20px", borderRadius: "6px" },
-  footerText: { fontSize: "10px", color: "#555", fontFamily: "sans-serif", letterSpacing: "0.1em" },
+  linkBtn: { background: "none", border: "none", color: "#d4a574", fontSize: "15px", cursor: "pointer", fontFamily: "sans-serif", letterSpacing: "0.05em", textDecoration: "underline", textUnderlineOffset: "3px" },
+  linkBtnAlt: { background: "rgba(255,255,255,0.05)", border: "1px solid rgba(212,165,116,0.3)", color: "#d4a574", fontSize: "15px", cursor: "pointer", fontFamily: "sans-serif", letterSpacing: "0.05em", padding: "10px 20px", borderRadius: "6px" },
+  footerText: { fontSize: "11px", color: "#9a948e", fontFamily: "sans-serif", letterSpacing: "0.1em" },
   signOutBtn: { background: "none", border: "none", color: "#444", fontSize: "9px", cursor: "pointer", fontFamily: "sans-serif", letterSpacing: "0.1em", marginTop: "12px", textTransform: "uppercase" },
-  backBtn: { background: "none", border: "none", color: "#a89a8a", fontSize: "12px", cursor: "pointer", fontFamily: "sans-serif", alignSelf: "flex-start", marginBottom: "20px", padding: "4px 0" },
+  backBtn: { background: "none", border: "none", color: "#cdbda9", fontSize: "15px", cursor: "pointer", fontFamily: "sans-serif", alignSelf: "flex-start", marginBottom: "20px", padding: "4px 0" },
   dirTitle: { fontSize: "28px", fontWeight: "normal", marginBottom: "4px", fontFamily: "'Georgia', serif" },
-  dirMeta: { fontSize: "11px", color: "#888", fontFamily: "sans-serif", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "8px" },
-  mantra: { fontSize: "14px", fontStyle: "italic", color: "#a89a8a", textAlign: "center", marginBottom: "8px" },
+  dirMeta: { fontSize: "13px", color: "#c2bbb3", fontFamily: "sans-serif", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "8px" },
+  mantra: { fontSize: "17px", fontStyle: "italic", color: "#cdbda9", textAlign: "center", marginBottom: "8px" },
   tierSection: { width: "100%", marginBottom: "20px" },
-  tierLabel: { fontSize: "10px", fontFamily: "sans-serif", letterSpacing: "0.15em", textTransform: "uppercase", color: "#fff", padding: "8px 14px", borderRadius: "6px 6px 0 0", fontWeight: "600" },
-  promptBtn: { display: "flex", flexDirection: "column", width: "100%", padding: "12px 14px", border: "none", borderBottom: "1px solid rgba(255,255,255,0.05)", background: "transparent", cursor: "pointer", textAlign: "left", color: "#e8e4df", fontFamily: "inherit", transition: "background 0.2s" },
-  promptTitle: { fontSize: "12px", fontWeight: "bold", fontFamily: "sans-serif", marginBottom: "3px", color: "#ccc" },
-  promptText: { fontSize: "13px", color: "#999", lineHeight: 1.4 },
+  tierLabel: { fontSize: "12px", fontFamily: "sans-serif", letterSpacing: "0.15em", textTransform: "uppercase", color: "#fff", padding: "8px 14px", borderRadius: "6px 6px 0 0", fontWeight: "600" },
+  promptBtn: { display: "flex", flexDirection: "column", width: "100%", padding: "12px 14px", border: "none", borderBottom: "1px solid rgba(255,255,255,0.05)", background: "transparent", cursor: "pointer", textAlign: "left", color: "#f5f1ec", fontFamily: "inherit", transition: "background 0.2s" },
+  promptTitle: { fontSize: "15px", fontWeight: "bold", fontFamily: "sans-serif", marginBottom: "3px", color: "#e6e0d8" },
+  promptText: { fontSize: "16px", color: "#c8c1b9", lineHeight: 1.4 },
   promptViewTitle: { fontSize: "20px", fontWeight: "normal", marginBottom: "10px", fontFamily: "'Georgia', serif" },
-  promptViewText: { fontSize: "16px", lineHeight: 1.6, color: "#c0b8ae", textAlign: "center", marginBottom: "12px", fontStyle: "italic", maxWidth: "400px" },
-  tierBadge: { fontSize: "10px", fontFamily: "sans-serif", letterSpacing: "0.1em", textTransform: "uppercase", padding: "4px 12px", borderRadius: "20px", fontWeight: "600" },
-  textarea: { width: "100%", minHeight: "180px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", color: "#e8e4df", fontFamily: "'Georgia', serif", fontSize: "14px", lineHeight: 1.7, padding: "16px", resize: "vertical", outline: "none" },
-  saveBtn: { width: "100%", padding: "14px", border: "none", borderRadius: "8px", color: "#fff", fontFamily: "sans-serif", fontSize: "13px", fontWeight: "600", letterSpacing: "0.05em", marginTop: "12px", transition: "all 0.2s" },
+  promptViewText: { fontSize: "19px", lineHeight: 1.6, color: "#e0d9d0", textAlign: "center", marginBottom: "12px", fontStyle: "italic", maxWidth: "400px" },
+  tierBadge: { fontSize: "12px", fontFamily: "sans-serif", letterSpacing: "0.1em", textTransform: "uppercase", padding: "4px 12px", borderRadius: "20px", fontWeight: "600" },
+  textarea: { width: "100%", minHeight: "180px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", color: "#f5f1ec", fontFamily: "'Georgia', serif", fontSize: "17px", lineHeight: 1.7, padding: "16px", resize: "vertical", outline: "none" },
+  saveBtn: { width: "100%", padding: "14px", border: "none", borderRadius: "8px", color: "#fff", fontFamily: "sans-serif", fontSize: "16px", fontWeight: "600", letterSpacing: "0.05em", marginTop: "12px", transition: "all 0.2s" },
   savedTitle: { fontSize: "24px", fontWeight: "normal", color: "#d4a574", marginBottom: "6px" },
-  savedText: { fontSize: "14px", color: "#888", fontStyle: "italic" },
+  savedText: { fontSize: "17px", color: "#c2bbb3", fontStyle: "italic" },
   aboutContainer: { display: "flex", flexDirection: "column", width: "100%" },
-  aboutTitle: { fontSize: "28px", fontWeight: "normal", color: "#e8e4df", fontFamily: "'Georgia', serif", textAlign: "center", marginBottom: "4px", letterSpacing: "0.05em" },
-  aboutPara: { fontSize: "14px", color: "#c0b8ae", lineHeight: 1.7, marginBottom: "14px" },
+  aboutTitle: { fontSize: "28px", fontWeight: "normal", color: "#f5f1ec", fontFamily: "'Georgia', serif", textAlign: "center", marginBottom: "4px", letterSpacing: "0.05em" },
+  aboutPara: { fontSize: "17px", color: "#e0d9d0", lineHeight: 1.7, marginBottom: "14px" },
   aboutSection: { marginTop: "24px", marginBottom: "8px" },
-  aboutSectionTitle: { fontSize: "16px", fontWeight: "normal", color: "#d4a574", fontFamily: "'Georgia', serif", marginBottom: "12px", letterSpacing: "0.03em" },
+  aboutSectionTitle: { fontSize: "19px", fontWeight: "normal", color: "#d4a574", fontFamily: "'Georgia', serif", marginBottom: "12px", letterSpacing: "0.03em" },
   elementCard: { background: "rgba(255,255,255,0.02)", border: "1px solid rgba(212,165,116,0.1)", borderRadius: "8px", padding: "16px", marginBottom: "12px" },
   elementHeader: { display: "flex", alignItems: "center", gap: "12px", marginBottom: "10px" },
   elementIcon: { fontSize: "28px", lineHeight: 1 },
-  elementName: { fontSize: "16px", fontWeight: "600", fontFamily: "'Georgia', serif", marginBottom: "2px" },
-  elementMeta: { fontSize: "10px", color: "#888", fontFamily: "sans-serif", letterSpacing: "0.1em", textTransform: "uppercase" },
-  elementDesc: { fontSize: "13px", color: "#b5ada3", lineHeight: 1.7 },
-  aboutSignoff: { fontSize: "13px", color: "#a89a8a", textAlign: "center", fontStyle: "italic", marginBottom: "24px" },
-  returnBtn: { background: "rgba(212,165,116,0.1)", border: "1px solid rgba(212,165,116,0.3)", color: "#d4a574", fontSize: "12px", cursor: "pointer", fontFamily: "sans-serif", letterSpacing: "0.1em", padding: "14px 24px", borderRadius: "6px", textTransform: "uppercase", marginTop: "12px", alignSelf: "center" },
+  elementName: { fontSize: "18px", fontWeight: "600", fontFamily: "'Georgia', serif", marginBottom: "2px" },
+  elementMeta: { fontSize: "12px", color: "#c2bbb3", fontFamily: "sans-serif", letterSpacing: "0.1em", textTransform: "uppercase" },
+  elementDesc: { fontSize: "16px", color: "#d9d2c9", lineHeight: 1.7 },
+  aboutSignoff: { fontSize: "16px", color: "#cdbda9", textAlign: "center", fontStyle: "italic", marginBottom: "24px" },
+  returnBtn: { background: "rgba(212,165,116,0.1)", border: "1px solid rgba(212,165,116,0.3)", color: "#d4a574", fontSize: "15px", cursor: "pointer", fontFamily: "sans-serif", letterSpacing: "0.1em", padding: "14px 24px", borderRadius: "6px", textTransform: "uppercase", marginTop: "12px", alignSelf: "center" },
   modalOverlay: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", zIndex: 100, display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "40px 16px", overflowY: "auto" },
   modal: { background: "#151518", borderRadius: "12px", width: "100%", maxWidth: "480px", maxHeight: "80vh", overflow: "auto", border: "1px solid rgba(212,165,116,0.15)" },
   tallyModal: { background: "#151518", borderRadius: "12px", width: "100%", maxWidth: "500px", maxHeight: "90vh", display: "flex", flexDirection: "column", border: "1px solid rgba(212,165,116,0.2)" },
   tallyIframe: { width: "100%", flex: 1, minHeight: "480px", border: "none", background: "transparent" },
   tallyFooter: { padding: "16px 20px", borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", justifyContent: "center" },
-  tallyContinueBtn: { background: "rgba(212,165,116,0.15)", border: "1px solid rgba(212,165,116,0.4)", color: "#d4a574", fontSize: "12px", cursor: "pointer", fontFamily: "sans-serif", letterSpacing: "0.05em", padding: "12px 24px", borderRadius: "6px" },
+  tallyContinueBtn: { background: "rgba(212,165,116,0.15)", border: "1px solid rgba(212,165,116,0.4)", color: "#d4a574", fontSize: "15px", cursor: "pointer", fontFamily: "sans-serif", letterSpacing: "0.05em", padding: "12px 24px", borderRadius: "6px" },
   modalHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 20px 12px", borderBottom: "1px solid rgba(255,255,255,0.05)" },
   modalTitle: { fontSize: "18px", fontWeight: "normal", color: "#d4a574" },
-  closeBtn: { background: "none", border: "none", color: "#888", fontSize: "18px", cursor: "pointer" },
-  emptyJournal: { padding: "40px 20px", textAlign: "center", color: "#666", fontSize: "13px", fontStyle: "italic" },
+  closeBtn: { background: "none", border: "none", color: "#c2bbb3", fontSize: "18px", cursor: "pointer" },
+  emptyJournal: { padding: "40px 20px", textAlign: "center", color: "#aaa39b", fontSize: "16px", fontStyle: "italic" },
   journalList: { padding: "12px" },
   journalEntry: { padding: "14px 16px", borderLeft: "3px solid", marginBottom: "12px", background: "rgba(255,255,255,0.02)", borderRadius: "0 6px 6px 0" },
-  journalMeta: { display: "flex", justifyContent: "space-between", fontSize: "11px", fontFamily: "sans-serif", marginBottom: "6px" },
-  journalDate: { color: "#666" },
-  journalPromptTitle: { fontSize: "12px", fontWeight: "bold", fontFamily: "sans-serif", color: "#aaa", marginBottom: "2px" },
-  journalPrompt: { fontSize: "12px", color: "#777", fontStyle: "italic", marginBottom: "8px" },
-  journalText: { fontSize: "13px", color: "#bbb", lineHeight: 1.6 },
+  journalMeta: { display: "flex", justifyContent: "space-between", fontSize: "13px", fontFamily: "sans-serif", marginBottom: "6px" },
+  journalDate: { color: "#aaa39b" },
+  journalPromptTitle: { fontSize: "14px", fontWeight: "bold", fontFamily: "sans-serif", color: "#d2cbc3", marginBottom: "2px" },
+  journalPrompt: { fontSize: "14px", color: "#c2bbb3", fontStyle: "italic", marginBottom: "8px" },
+  journalText: { fontSize: "16px", color: "#e6e0d8", lineHeight: 1.6 },
 };
