@@ -406,7 +406,7 @@ export default function App() {
             </p>
 
             <p style={styles.aboutPara}>
-              <strong style={{ color: "#f3c792" }}>SOLO Dojo Together</strong> is the live Wednesday practice on Zoom, starting Wednesday, January 6 and running six consecutive weeks.
+              <strong style={{ color: "#f3c792" }}>SOLO Dojo Together</strong> is the live Wednesday practice on Zoom: six Wednesdays, January 6 to February 10, from 7 to 8:30 PM Pacific / 9 to 10:30 PM Central.
             </p>
 
             <p style={styles.aboutPara}>
